@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>พจนานุกรมบัตรคำ</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#6C63FF;--bg:#f0f2f5;--card-bg:#fff;--text:#333;--text-light:#666;--shadow:0 4px 15px rgba(0,0,0,.1);--radius:16px}
+body{font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:linear-gradient(135deg,#6C63FF,#3F3D9E);color:#fff;padding:24px 32px;text-align:center}
+header h1{font-size:28px;margin-bottom:6px}
+header p{opacity:.85;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;padding:20px 32px;background:#fff;border-bottom:1px solid #eee;align-items:center}
+.controls select,.controls input{padding:10px 14px;border:2px solid #e0e0e0;border-radius:10px;font-size:14px;outline:none;transition:border .2s}
+.controls select:focus,.controls input:focus{border-color:var(--primary)}
+.controls input{flex:1;min-width:200px}
+.btn{padding:10px 20px;border:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:#5548d6}
+.btn-success{background:#28a745;color:#fff}.btn-success:hover{background:#218838}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.card-count{margin-left:auto;font-size:14px;color:var(--text-light)}
+.card-count strong{color:var(--primary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;padding:24px 32px;max-width:1400px;margin:0 auto}
+.card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;position:relative}
+.card:hover{transform:translateY(-5px);box-shadow:0 8px 25px rgba(0,0,0,.15)}
+.card-icon{height:120px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative}
+.card-icon .emoji{filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
+.card-body{padding:16px 18px 18px}
+.card-word{font-size:22px;font-weight:700;color:var(--primary);margin-bottom:4px}
+.card-thai{font-size:16px;color:var(--text-light);margin-bottom:8px}
+.card-category{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;color:#fff}
+.card-level{position:absolute;top:12px;right:12px;padding:3px 10px;border-radius:20px;font-size:11px;background:rgba(255,255,255,.9);font-weight:600}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;justify-content:center;align-items:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:#fff;border-radius:20px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:modalIn .3s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-header{padding:24px 24px 16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{font-size:20px;color:var(--primary)}
+.modal-close{background:none;border:none;font-size:24px;cursor:pointer;color:#999;transition:color .2s}
+.modal-close:hover{color:#333}
+.modal-body{padding:24px}
+.detail-word{font-size:36px;font-weight:700;color:var(--primary);text-align:center;margin-bottom:4px}
+.detail-thai{font-size:22px;color:var(--text-light);text-align:center;margin-bottom:4px}
+.detail-phonetic{font-size:16px;color:#999;text-align:center;margin-bottom:20px;font-style:italic}
+.detail-section{margin-bottom:18px;padding:14px;background:#f8f9fa;border-radius:12px}
+.detail-section h4{font-size:13px;color:var(--primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.detail-section p{font-size:15px;line-height:1.6;color:var(--text)}
+.detail-section .example-en{font-weight:600;color:#333}
+.detail-section .example-th{color:#666;font-size:14px}
+.detail-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;justify-content:center}
+.detail-tag{padding:4px 12px;border-radius:20px;font-size:12px;background:#e8e6ff;color:var(--primary);font-weight:500}
+.detail-illustration{margin-top:16px;padding:14px;background:#fffbeb;border-radius:12px;border:1px solid #f0e68c}
+.detail-illustration h4{font-size:13px;color:#b8860b;margin-bottom:6px}
+.detail-illustration p{font-size:13px;color:#666;line-height:1.5}
+.add-form label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--text)}
+.add-form input,.add-form textarea,.add-form select{width:100%;padding:10px 14px;border:2px solid #e0e0e0;border-radius:10px;font-size:14px;margin-bottom:14px;outline:none;transition:border .2s;font-family:inherit}
+.add-form input:focus,.add-form textarea:focus,.add-form select:focus{border-color:var(--primary)}
+.add-form textarea{resize:vertical;min-height:60px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.empty-state{text-align:center;padding:60px 20px;color:#999}
+.empty-state .icon{font-size:64px;margin-bottom:16px}
+.empty-state p{font-size:16px}
+@media(max-width:768px){.controls{padding:12px 16px}.grid{padding:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}header{padding:18px 16px}.form-row{grid-template-columns:1fr}}
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="e44967db-2f0d-4e38-9f58-54ef8cbf3423"></script>
+</head>
+<body><header>
+<h1>📚 พจนานุกรมบัตรคำ</h1>
+<p>คลังคำศัพท์หลายหมวดหมู่ คลิกดูรายละเอียด เพิ่มคำใหม่ได้ทุกเมื่อ</p>
+</header>
+<div class="controls">
+<input type="text" id="searchInput" placeholder="ค้นหาคำหรือภาษาไทย...">
+<select id="categoryFilter"><option value="all">ทุกหมวดหมู่</option></select>
+<select id="levelFilter"><option value="all">ทุกระดับ</option><option value="beginner">ระดับต้น</option><option value="intermediate">ระดับกลาง</option><option value="advanced">ระดับสูง</option></select>
+<button class="btn btn-primary" onclick="applyFilters()">กรอง</button>
+<button class="btn btn-success" onclick="showAddModal()">เพิ่มคำศัพท์</button>
+<span class="card-count">ทั้งหมด <strong id="cardCount">0</strong>  บัตร</span>
+</div>
+<div class="grid" id="cardGrid"></div>
+<div class="modal-overlay" id="detailModal">
+<div class="modal">
+<div class="modal-header"><h2>รายละเอีดคำศัพท์</h2><button class="modal-close" onclick="closeDetailModal()">&times;</button></div>
+<div class="modal-body" id="detailBody"></div>
+</div></div>
+<div class="modal-overlay" id="addModal">
+<div class="modal">
+<div class="modal-header"><h2>เพิ่มคำศัพท์ใหม่</h2><button class="modal-close" onclick="closeAddModal()">&times;</button></div>
+<div class="modal-body">
+<form class="add-form" onsubmit="addNewWord(event)">
+<label>คำภาษาอังกฤา *</label><input type="text" id="newWord" required placeholder="เช่น: hospital">
+<label>คำแปลภาษาไทย *</label><input type="text" id="newThai" required placeholder="เช่น: โรงพยาบาล">
+<div class="form-row">
+<div><label>หมวดหมู่ *</label>
+<select id="newCategory" required>
+<option value="medical">การแพทย</option><option value="education">การศึกษา</option>
+<option value="technology">เทคโนโลย</option><option value="service">บริการ</option>
+<option value="creative">ความคดสร้างสรรค</option><option value="legal">กฎหมาย</option>
+<option value="business">ธุรก</option><option value="transportation">การเดินทาง</option>
+<option value="emergency">ฉุกเฉิน</option>
+</select></div>
+<div><label>ระดับ</label>
+<select id="newLevel">
+<option value="beginner">ระดับต้น</option><option value="intermediate">ระดับกลาง</option>
+<option value="advanced">ระดับสูง</option>
+</select></div>
+</div>
+<label>เสียง</label><input type="text" id="newPhonetic" placeholder="เช่น: /hɒsˈpɪtəl/">
+<label>ตัวอย่างประโยคภาษาอังกฤา</label><textarea id="newExampleEn" placeholder="เช่น: เธอทำงานที่โรงพยาบาล"></textarea>
+<label>ตัวอย่างประโยคภาษาไทย</label><textarea id="newExampleTh" placeholder="เช่น: She works at a hospital."></textarea>
+<label>แท็ก (คั่นด้วยจุลภาค)</label><input type="text" id="newTags" placeholder="เช่น: healthcare, building">
+<label>ไอคอน Emoji</label><input type="text" id="newEmoji" placeholder="เช่น: 🏥" maxlength="4">
+<button type="submit" class="btn btn-success" style="width:100%">เพิ่มคำศัพท์</button>
+</form>
+</div></div></div>
+<script>
+const CATEGORY_CONFIG = {
+  medical:{label:'การแพทย',color:'#e74c3c',emoji:'🏥'},
+  education:{label:'การศึกษา',color:'#3498db',emoji:'📖'},
+  technology:{label:'เทคโนโลย',color:'#2ecc71',emoji:'💻'},
+  service:{label:'บริการ',color:'#f39c12',emoji:'🤝'},
+  creative:{label:'ความคดสร้างสรรค',color:'#9b59b6',emoji:'🎨'},
+  legal:{label:'กฎหมาย',color:'#34495e',emoji:'⚖️'},
+  business:{label:'ธุรก',color:'#1abc9c',emoji:'💼'},
+  transportation:{label:'การเดินทาง',color:'#e67e22',emoji:'🚌'},
+  emergency:{label:'ฉุกเฉิน',color:'#c0392b',emoji:'🚨'}
+};
+
+const ILLUSTRATION_STYLES = {
+  medical:'cute cartoon hospital building with red cross, pastel colors, soft shadows, kawaii style, friendly doctors and nurses',
+  education:'cute cartoon classroom with books and chalkboard, warm yellow tones, smiling students, kawaii style',
+  technology:'cute cartoon computer and gadgets, neon blue and green glow, pixel art elements, kawaii style, friendly robot',
+  service:'cute cartoon handshake and smiling people, warm orange tones, service counter with flowers, kawaii style',
+  creative:'cute cartoon artist palette and paintbrushes, rainbow colors, splashing paint drops, kawaii style',
+  legal:'cute cartoon scales of justice and law books, dark elegant tones, kawaii style, professional lawyer character',
+  business:'cute cartoon briefcase and charts, professional teal tones, kawaii style, business people shaking hands',
+  transportation:'cute cartoon bus and road, bright orange tones, kawaii style, cheerful drivers and passengers',
+  emergency:'cute cartoon ambulance and emergency symbols, red urgency colors, kawaii style, helpful paramedics'
+};
+
+const VOCAB_CARDS = [
+{id:1,word:'hospital',thai:'โรงพยาบาล',category:'medical',level:'beginner',phonetic:'/ˈhɒspɪtl/',example_en:'She works at a hospital.',example_th:'เธอทำงานที่โรงพยาบาล',tags:['healthcare','building'],emoji:'🏥'},
+{id:2,word:'doctor',thai:'หมอ',category:'medical',level:'beginner',phonetic:'/ˈdɒktə/',example_en:'The doctor is very kind.',example_th:'หมอดียิ่ง',tags:['healthcare','profession'],emoji:'👨‍⚕️'},
+{id:3,word:'nurse',thai:'พยาบาล',category:'medical',level:'beginner',phonetic:'/nɜːs/',example_en:'The nurse took my temperature.',example_th:'พยาบาลวัดอุณหภูมิร่างกายของฉัน',tags:['healthcare','care'],emoji:'👩‍⚕️'},
+{id:4,word:'medicine',thai:'ยา',category:'medical',level:'beginner',phonetic:'/ˈmedsn/',example_en:'Take this medicine three times a day.',example_th:'กินยานี้วันละสามครั้ง',tags:['healthcare','pharmacy'],emoji:'💊'},
+{id:5,word:'fever',thai:'ไข้',category:'medical',level:'beginner',phonetic:'/ˈfiːvə/',example_en:'He has a high fever.',example_th:'เขามีไข้สูง',tags:['healthcare','symptom'],emoji:'🌡️'},
+{id:6,word:'dentist',thai:'ทันตแพทย์',category:'medical',level:'intermediate',phonetic:'/ˈdentɪst/',example_en:'I need to see a dentist.',example_th:'ฉันต้องพบทันตแพทย์',tags:['healthcare','teeth'],emoji:'🦷'},
+{id:7,word:'pharmacy',thai:'ร้านขายยา',category:'medical',level:'intermediate',phonetic:'/ˈfɑːməsi/',example_en:'Where is the nearest pharmacy?',example_th:'ร้านขายยาที่ใกล้ที่สุดอยู่ที่ไหน',tags:['healthcare','drugstore'],emoji:'🏪'},
+{id:8,word:'allergy',thai:'ภูมิแพ้',category:'medical',level:'intermediate',phonetic:'/ˈælədʒi/',example_en:'I have an allergy to peanuts.',example_th:'ฉันเป็นภูมิแพ้ถั่ว',tags:['healthcare','condition'],emoji:'🤧'},
+{id:9,word:'vaccine',thai:'วัคซีน',category:'medical',level:'intermediate',phonetic:'/ˈvæksiːn/',example_en:'Everyone should get a vaccine.',example_th:'ทุกคนควรรับวัคซีน',tags:['healthcare','prevention'],emoji:'💉'},
+{id:10,word:'ambulance',thai:'รถพยาบาล',category:'medical',level:'beginner',phonetic:'/ˈæmbjələns/',example_en:'Call an ambulance quickly!',example_th:'เรียกรถพยาบาลด่วน!',tags:['healthcare','emergency'],emoji:'🚑'},
+{id:11,word:'university',thai:'มหาวิทยาลัย',category:'education',level:'beginner',phonetic:'/ˌjuːnɪˈvɜːsəti/',example_en:'She studies at a university.',example_th:'เธอเรียนที่มหาวิทยาลัย',tags:['school','higher education'],emoji:'🎓'},
+{id:12,word:'teacher',thai:'ครู',category:'education',level:'beginner',phonetic:'/ˈtiːtʃə/',example_en:'My teacher is very patient.',example_th:'ครูของฉันใจดีมาก',tags:['school','profession'],emoji:'👩‍🏫'},
+{id:13,word:'student',thai:'นักเรียน',category:'education',level:'beginner',phonetic:'/ˈstjuːdənt/',example_en:'The student raised his hand.',example_th:'นักเรียนยกมือขึ้น',tags:['school','learning'],emoji:'👨‍🎓'},
+{id:14,word:'homework',thai:'การบ้าน',category:'education',level:'beginner',phonetic:'/ˈhoʊmwɜːrk/',example_en:'I finished my homework.',example_th:'ฉันทำการบ้านเสร็จแล้ว',tags:['school','study'],emoji:'📝'},
+{id:15,word:'exam',thai:'การสอบ',category:'education',level:'beginner',phonetic:'/ɪɡˈzæm/',example_en:'The exam is next Monday.',example_th:'การสอบในวันจันทร์หน้า',tags:['school','test'],emoji:'📋'},
+{id:16,word:'library',thai:'ห้องสมุด',category:'education',level:'beginner',phonetic:'/ˈlaɪbreri/',example_en:'I study in the library.',example_th:'ฉันเรียนในห้องสมุด',tags:['school','books'],emoji:'📚'},
+{id:17,word:'classroom',thai:'ห้องเรียน',category:'education',level:'beginner',phonetic:'/ˈklæsruːm/',example_en:'The classroom is very clean.',example_th:'ห้องเรียนสะอาดมาก',tags:['school','building'],emoji:'🏫'},
+{id:18,word:'schedule',thai:'ตารางเวลา',category:'education',level:'intermediate',phonetic:'/ˈʃedjuːl/',example_en:'Check the class schedule.',example_th:'ตรวจสอบตารางเรียน',tags:['school','time'],emoji:'📅'},
+{id:19,word:'scholarship',thai:'ทุนการศึกษา',category:'education',level:'advanced',phonetic:'/ˈskɒləʃɪp/',example_en:'She won a scholarship.',example_th:'เธอได้รับทุนการศึกษา',tags:['school','financial'],emoji:'🏆'},
+{id:20,word:'curriculum',thai:'หลักสูตร',category:'education',level:'advanced',phonetic:'/kəˈrɪkjələm/',example_en:'The curriculum is challenging.',example_th:'หลักสูตรท้าทาย',tags:['school','academic'],emoji:'📖'},
+{id:21,word:'computer',thai:'คอมพิวเตอร์',category:'technology',level:'beginner',phonetic:'/kəmˈpjuːtə/',example_en:'I use a computer for work.',example_th:'ฉันใช้คอมพิวเตอร์สำหรับทำงาน',tags:['tech','device'],emoji:'💻'},
+{id:22,word:'internet',thai:'อินเทอร์เน็ต',category:'technology',level:'beginner',phonetic:'/ˈɪntənet/',example_en:'The internet is very fast.',example_th:'อินเทอร์เน็ตเร็วมาก',tags:['tech','network'],emoji:'🌐'},
+{id:23,word:'software',thai:'ซอฟต์แวร์',category:'technology',level:'intermediate',phonetic:'/ˈsɒftweə/',example_en:'We need new software.',example_th:'เราต้องการซอฟต์แวร์ใหม่',tags:['tech','program'],emoji:'🖥️'},
+{id:24,word:'algorithm',thai:'อัลกอริทึม',category:'technology',level:'advanced',phonetic:'/ˈælɡərɪðəm/',example_en:'The algorithm is efficient.',example_th:'อัลกอริทึมมีประสิทธิภาพ',tags:['tech','programming'],emoji:'⚙️'},
+{id:25,word:'database',thai:'ฐานข้อมูล',category:'technology',level:'intermediate',phonetic:'/ˈdeɪtəbeɪs/',example_en:'The database stores user data.',example_th:'ฐานข้อมูลจัดเก็บข้อมูลผู้ใช้',tags:['tech','storage'],emoji:'🗄️'},
+{id:26,word:'password',thai:'รหัสผ่าน',category:'technology',level:'beginner',phonetic:'/ˈwɔːspɑːrd/',example_en:'Change your password regularly.',example_th:'เปลี่ยนรหัสผ่านเป็นประจำ',tags:['tech','security'],emoji:'🔐'},
+{id:27,word:'smartphone',thai:'สมาร์ทโฟน',category:'technology',level:'beginner',phonetic:'/ˈsmɑːrtfəʊn/',example_en:'She bought a new smartphone.',example_th:'เธอซื้อสมาร์ทโฟนเครื่องใหม่',tags:['tech','mobile'],emoji:'📱'},
+{id:28,word:'artificial intelligence',thai:'ปัญญาประดิษฐ์',category:'technology',level:'advanced',phonetic:'/ˌɑːrtɪˈfɪʃl ɪnˈtelɪdʒəns/',example_en:'AI is changing the world.',example_th:'ปัญญาประดิษฐ์กำลังเปลี่ยนโลก',tags:['tech','AI'],emoji:'🤖'},
+{id:29,word:'download',thai:'ดาวน์โหลด',category:'technology',level:'beginner',phonetic:'/ˈdaʊnləʊd/',example_en:'Download the file first.',example_th:'ดาวน์โหลดไฟล์ก่อน',tags:['tech','internet'],emoji:'📥'},
+{id:30,word:'encryption',thai:'การเข้ารหัส',category:'technology',level:'advanced',phonetic:'/ɪnˈkrɪpʃən/',example_en:'Encryption protects data.',example_th:'การเข้ารหัสปกป้องข้อมูล',tags:['tech','privacy'],emoji:'🔒'},
+{id:31,word:'reception',thai:'ฝ่ายต้อนรับ',category:'service',level:'intermediate',phonetic:'/rɪˈsepʃən/',example_en:'Ask the reception for help.',example_th:'ถามฝ่ายต้อนรับเพื่อขอความช่วยเหลือ',tags:['service','hotel'],emoji:'🛎️'},
+{id:32,word:'reservation',thai:'การจอง',category:'service',level:'intermediate',phonetic:'/ˌrezərˈveɪʃən/',example_en:'I have a reservation.',example_th:'ฉันจองไว้แล้ว',tags:['service','booking'],emoji:'📋'},
+{id:33,word:'breakfast',thai:'อาหารเช้า',category:'service',level:'beginner',phonetic:'/ˈbrekfəst/',example_en:'Breakfast is included.',example_th:'อาหารเช้ารวมอยู่แล้ว',tags:['service','meal'],emoji:'🍳'},
+{id:34,word:'checkout',thai:'เช็คเอาท์',category:'service',level:'beginner',phonetic:'/ˈtʃekaʊt/',example_en:'Checkout is at noon.',example_th:'เช็คเอาท์ตอนเที่ยง',tags:['service','departure'],emoji:'🏨'},
+{id:35,word:'concierge',thai:'คอนซีเอจ',category:'service',level:'advanced',phonetic:'/ˌkɒnsiˈeʒ/',example_en:'Ask the concierge for recommendations.',example_th:'ถามคอนซีเอจเพื่อขอคำแนะนำ',tags:['service','hotel'],emoji:'🤵'},
+{id:36,word:'housekeeping',thai:'บริการทำความสะอาด',category:'service',level:'intermediate',phonetic:'/ˈhaʊskiːpɪŋ/',example_en:'Housekeeping cleans the room daily.',example_th:'บริการทำความสะอาดทำความสะอาดห้องทุกวัน',tags:['service','cleaning'],emoji:'🧹'},
+{id:37,word:'luggage',thai:'กระเป๋าเดินทาง',category:'service',level:'beginner',phonetic:'/ˈlʌɡɪdʒ/',example_en:'Put your luggage here.',example_th:'วางกระเป๋าเดินทางที่นี่',tags:['service','travel'],emoji:'🧳'},
+{id:38,word:'bellboy',thai:'เด็กยกกระเป๋า',category:'service',level:'intermediate',phonetic:'/ˈbelbɔɪ/',example_en:'The bellboy carried our bags.',example_th:'เด็กยกกระเป๋าถือกระเป๋าของเรา',tags:['service','staff'],emoji:'🏋️'},
+{id:39,word:'painting',thai:'ภาพวาด',category:'creative',level:'beginner',phonetic:'/ˈpeɪntɪŋ/',example_en:'She loves painting.',example_th:'เธอชอบวาดรูป',tags:['art','creative'],emoji:'🎨'},
+{id:40,word:'sculpture',thai:'ประติมากรรม',category:'creative',level:'advanced',phonetic:'/ˈskʌlptʃə/',example_en:'The sculpture is beautiful.',example_th:'ประติมากรรมสวยงามมาก',tags:['art','3D'],emoji:'🗿'},
+{id:41,word:'photography',thai:'การถ่ายภาพ',category:'creative',level:'intermediate',phonetic:'/fəˈtɒɡrəfi/',example_en:'Photography is her hobby.',example_th:'การถ่ายภาพเป็นงานอดิเรกของเธอ',tags:['art','camera'],emoji:'📷'},
+{id:42,word:'design',thai:'การออกแบบ',category:'creative',level:'beginner',phonetic:'/dɪˈzaɪn/',example_en:'The design is modern.',example_th:'การออกแบบทันสมัย',tags:['art','modern'],emoji:'✏️'},
+{id:43,word:'music',thai:'ดนตรี',category:'creative',level:'beginner',phonetic:'/ˈmjuːzɪk/',example_en:'I enjoy listening to music.',example_th:'ฉันชอบฟังดนตรี',tags:['art','sound'],emoji:'🎵'},
+{id:44,word:'dance',thai:'เต้นรำ',category:'creative',level:'beginner',phonetic:'/dæns/',example_en:'She teaches dance.',example_th:'เธอสอนเต้น',tags:['art','movement'],emoji:'💃'},
+{id:45,word:'animation',thai:'แอนิเมชัน',category:'creative',level:'intermediate',phonetic:'/ˌænɪˈmeɪʃən/',example_en:'The animation is impressive.',example_th:'แอนิเมชันน่าประทับใจ',tags:['art','digital'],emoji:'🎬'},
+{id:46,word:'contract',thai:'สัญญา',category:'legal',level:'intermediate',phonetic:'/ˈkɒntrækt/',example_en:'Sign the contract please.',example_th:'กรุณาเซ็นสัญญา',tags:['law','document'],emoji:'📄'},
+{id:47,word:'attorney',thai:'ทนายความ',category:'legal',level:'intermediate',phonetic:'/əˈtɜːrni/',example_en:'Consult an attorney first.',example_th:'ปรึกษาทนายความก่อน',tags:['law','legal'],emoji:'⚖️'},
+{id:48,word:'court',thai:'ศาล',category:'legal',level:'beginner',phonetic:'/kɔːrt/',example_en:'The case will be in court.',example_th:'คดีอยู่ในศาล',tags:['law','justice'],emoji:'🏛️'},
+{id:49,word:'license',thai:'ใบอนุญาต',category:'legal',level:'intermediate',phonetic:'/ˈlaɪsns/',example_en:'Do you have a license?',example_th:'คุณมีใบอนุญาตหรือไม่',tags:['law','permit'],emoji:'📜'},
+{id:50,word:'regulation',thai:'กฎระเบียบ',category:'legal',level:'advanced',phonetic:'/ˌreɡjuˈleɪʃən/',example_en:'Follow the regulations.',example_th:'ปฏิบัติตามกฎระเบียบ',tags:['law','rule'],emoji:'📋'},
+{id:51,word:'meeting',thai:'การประชุม',category:'business',level:'beginner',phonetic:'/ˈmiːtɪŋ/',example_en:'The meeting starts at 9.',example_th:'การประชุมเริ่มตอนเก้าโมง',tags:['business','office'],emoji:'🤝'},
+{id:52,word:'negotiation',thai:'การเจรจา',category:'business',level:'intermediate',phonetic:'/nɪˌɡoʊʃiˈeɪʃən/',example_en:'The negotiation was successful.',example_th:'การเจรจาสำเร็จ',tags:['business','deal'],emoji:'💬'},
+{id:53,word:'profit',thai:'กำไร',category:'business',level:'intermediate',phonetic:'/ˈprɒfɪt/',example_en:'The profit increased.',example_th:'กำไรเพิ่มขึ้น',tags:['business','finance'],emoji:'💰'},
+{id:54,word:'investment',thai:'การลงทุน',category:'business',level:'intermediate',phonetic:'/ɪnˈvestmənt/',example_en:'Investment requires planning.',example_th:'การลงทุนต้องการการวางแผน',tags:['business','growth'],emoji:'📈'},
+{id:55,word:'marketing',thai:'การตลาด',category:'business',level:'intermediate',phonetic:'/ˈmɑːrkɪtɪŋ/',example_en:'Marketing is essential.',example_th:'การตลาดจำเป็นมาก',tags:['business','sales'],emoji:'📢'},
+{id:56,word:'airport',thai:'สนามบิน',category:'transportation',level:'beginner',phonetic:'/ˈeəpɔːrt/',example_en:'The airport is far.',example_th:'สนามบินไกลมาก',tags:['travel','flying'],emoji:'✈️'},
+{id:57,word:'ticket',thai:'ตั๋ว',category:'transportation',level:'beginner',phonetic:'/ˈtɪkɪt/',example_en:'I bought a ticket.',example_th:'ฉันซื้อตั๋วแล้ว',tags:['travel','purchase'],emoji:'🎫'},
+{id:58,word:'platform',thai:'ชานชาลา',category:'transportation',level:'intermediate',phonetic:'/ˈplætfɔːrm/',example_en:'Which platform is the train on?',example_th:'รถไฟอยู่ที่ชานชาลาไหน',tags:['travel','station'],emoji:'🚉'},
+{id:59,word:'customs',thai:'ศุลกากร',category:'transportation',level:'intermediate',phonetic:'/ˈkʌstəmz/',example_en:'Go through customs.',example_th:'ผ่านศุลกากร',tags:['travel','border'],emoji:'🛃'},
+{id:60,word:'itinerary',thai:'แผนการเดินทาง',category:'transportation',level:'advanced',phonetic:'/aɪˈtɪnəreri/',example_en:'Check your itinerary.',example_th:'ตรวจสอบแผนเดินทางของคุณ',tags:['travel','route'],emoji:'🗺️'},
+{id:61,word:'emergency',thai:'เหตุฉุกเฉิน',category:'emergency',level:'beginner',phonetic:'/ɪˈmɜːrdʒənsi/',example_en:'Call emergency number 191.',example_th:'โทรเบอร์ฉุกเฉิน 191',tags:['safety','urgent'],emoji:'🚨'},
+{id:62,word:'police',thai:'ตำรวจ',category:'emergency',level:'beginner',phonetic:'/pəˈliːs/',example_en:'Tell the police what happened.',example_th:'บอกตำรวจว่าเกิดอะไรขึ้น',tags:['safety','authority'],emoji:'🚔'},
+{id:63,word:'firefighter',thai:'นักดับเพลิง',category:'emergency',level:'beginner',phonetic:'/ˈfaɪərfaɪtər/',example_en:'Firefighters are brave.',example_th:'นักดับเพลิงมีความกล้าหาญ',tags:['safety','rescue'],emoji:'🚒'},
+{id:64,word:'evacuate',thai:'อพยพ',category:'emergency',level:'advanced',phonetic:'/ɪˈvækjuːeɪt/',example_en:'Evacuate the building now!',example_th:'อพยพออกจากอาคารตอนนี้!',tags:['safety','escape'],emoji:'🏃'},
+{id:65,word:'shelter',thai:'ที่พักพิง',category:'emergency',level:'intermediate',phonetic:'/ˈʃeltər/',example_en:'Find a shelter quickly.',example_th:'หาที่พักพิงด่วน',tags:['safety','protection'],emoji:'🏠'}
+];
+
+let allCards = [...VOCAB_CARDS];
+let filteredCards = [...VOCAB_CARDS];
+
+function initCategories() {
+  const sel = document.getElementById('categoryFilter');
+  Object.keys(CATEGORY_CONFIG).forEach(key => {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = CATEGORY_CONFIG[key].emoji + ' ' + CATEGORY_CONFIG[key].label;
+    sel.appendChild(opt);
+  });
+}
+
+function renderCards(cards) {
+  const grid = document.getElementById('cardGrid');
+  const count = document.getElementById('cardCount');
+  count.textContent = cards.length;
+  if (cards.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="icon">🔍</div><p>ไมพบคำที่ตรงกน</p></div>';
+    return;
+  }
+  grid.innerHTML = cards.map(card => {
+    const cat = CATEGORY_CONFIG[card.category] || {label:'ไมทราบ',color:'#999',emoji:'📝'};
+    const lvl = {beginner:'ระดับต้น',intermediate:'ระดับกลาง',advanced:'ระดับสูง'}[card.level] || card.level;
+    return '<div class="card" onclick="showDetailModal('+card.id+')">' +
+      '<span class="card-level" style="color:'+cat.color+'">'+lvl+'</span>' +
+      '<div class="card-icon" style="background:linear-gradient(135deg,'+cat.color+'22,'+cat.color+'11)">' +
+      '<span class="emoji">'+(card.emoji||cat.emoji)+'</span></div>' +
+      '<div class="card-body">' +
+      '<div class="card-word">'+card.word+'</div>' +
+      '<div class="card-thai">'+card.thai+'</div>' +
+      '<span class="card-category" style="background:'+cat.color+'">'+cat.emoji+' '+cat.label+'</span>' +
+      '</div></div>';
+  }).join('');
+}
+
+function applyFilters() {
+  const search = document.getElementById('searchInput').value.toLowerCase().trim();
+  const category = document.getElementById('categoryFilter').value;
+  const level = document.getElementById('levelFilter').value;
+  filteredCards = allCards.filter(card => {
+    const ms = !search || card.word.toLowerCase().includes(search) || card.thai.includes(search) || (card.tags||[]).some(t=>t.toLowerCase().includes(search));
+    const mc = category === 'all' || card.category === category;
+    const ml = level === 'all' || card.level === level;
+    return ms && mc && ml;
+  });
+  renderCards(filteredCards);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  initCategories();
+  renderCards(allCards);
+  document.getElementById('searchInput').addEventListener('input', applyFilters);
+});
+
+function showDetailModal(id) {
+  var card = allCards.find(function(c){return c.id===id;});
+  if(!card) return;
+  var cat = CATEGORY_CONFIG[card.category]||{label:card.category,color:'#999',emoji:'📝'};
+  var lvl = {beginner:'ระดับต้น',intermediate:'ระดับกลาง',advanced:'ระดับสูง'}[card.level]||card.level;
+  var prompt = ILLUSTRATION_STYLES[card.category]||'cute cartoon style';
+  var body = '<div class="detail-word">'+(card.emoji||cat.emoji)+' '+card.word+'</div>';
+  body += '<div class="detail-thai">'+card.thai+'</div>';
+  if(card.phonetic) body += '<div class="detail-phonetic">'+card.phonetic+'</div>';
+  body += '<div class="detail-section"><h4>📖 English Example</h4><p class="example-en">'+(card.example_en||'N/A')+'</p></div>';
+  body += '<div class="detail-section"><h4>🇹🇭 ตัวอย่างภาษาไทย</h4><p class="example-th">'+(card.example_th||'ไม่มีตัวอย่าง')+'</p></div>';
+  if(card.tags&&card.tags.length){
+    body += '<div class="detail-section"><h4>🏷️ Tags</h4><div class="detail-tags">';
+    card.tags.forEach(function(t){body+='<span class="detail-tag">'+t+'</span>';});
+    body += '</div></div>';
+  }
+  body += '<div class="detail-section"><h4>📂 Category</h4><p><span class="card-category" style="background:'+cat.color+'">'+cat.emoji+' '+cat.label+'</span> &nbsp; Level: '+lvl+'</p></div>';
+  body += '<div class="detail-illustration"><h4>🎨 Illustration Style</h4><p>'+prompt+'</p>';
+  body += '<br><h4>🖼️ AI Prompt</h4>';
+  body += '<p style="font-family:monospace;font-size:11px;background:#fff;padding:8px;border-radius:6px;word-break:break-all">';
+  body += 'A cute cartoon illustration of "'+card.word+'" ('+card.thai+') - '+prompt+'. Isolated on white background, clean lines, suitable for educational flashcards.';
+  body += '</p><br>';
+  body += '<button class="btn btn-sm btn-primary" onclick="copyPrompt(this)" data-prompt="A cute cartoon illustration of \"'+card.word+'\" ('+card.thai+') - '+prompt+'. Isolated on white background, clean lines, suitable for educational flashcards.">📋 Copy Prompt</button>';
+  body += '</div>';
+  document.getElementById('detailBody').innerHTML = body;
+  document.getElementById('detailModal').classList.add('active');
+}
+
+function closeDetailModal(){document.getElementById('detailModal').classList.remove('active');}
+
+document.addEventListener('click', function(e){
+  if(e.target.classList&&e.target.classList.contains('modal-overlay')){
+    e.target.classList.remove('active');
+  }
+});
+
+function copyPrompt(btn){
+  var text = btn.getAttribute('data-prompt');
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(function(){
+      btn.textContent='✅ Copied!';
+      setTimeout(function(){btn.textContent='📋 Copy Prompt';},1500);
+    });
+  } else {
+    var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);
+    ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    btn.textContent='✅ Copied!';
+    setTimeout(function(){btn.textContent='📋 Copy Prompt';},1500);
+  }
+}
+
+function showAddModal(){document.getElementById('addModal').classList.add('active');}
+function closeAddModal(){document.getElementById('addModal').classList.remove('active');document.querySelector('.add-form').reset();}
+
+function addNewWord(e){
+  e.preventDefault();
+  var word=document.getElementById('newWord').value.trim();
+  var thai=document.getElementById('newThai').value.trim();
+  var category=document.getElementById('newCategory').value;
+  var level=document.getElementById('newLevel').value;
+  var phonetic=document.getElementById('newPhonetic').value.trim();
+  var ex_en=document.getElementById('newExampleEn').value.trim();
+  var ex_th=document.getElementById('newExampleTh').value.trim();
+  var tags=document.getElementById('newTags').value.trim();
+  var emoji=document.getElementById('newEmoji').value.trim();
+  if(!word||!thai){alert('Please fill in English word and Thai translation!');return;}
+  var newCard={id:Date.now(),word:word,thai:thai,category:category,level:level,
+    phonetic:phonetic,example_en:ex_en||'N/A',example_th:ex_th||'ไม่มีตัวอย่าง',
+    tags:tags?tags.split(/[,，]/).map(function(t){return t.trim();}).filter(Boolean):[],
+    emoji:emoji||(CATEGORY_CONFIG[category]||{}).emoji||'📝'};
+  allCards.push(newCard);
+  filteredCards=[...allCards];
+  applyFilters();
+  closeAddModal();
+  alert('✅ Added: '+word);
+}
+</script>
+</body>
+</html>
